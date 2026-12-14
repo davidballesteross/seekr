@@ -1,0 +1,31 @@
+[package]
+name = "seekr"
+version = "0.1.0"
+edition = "2021"
+authors = ["ballesteross"]
+description = "A fast, friendly command-line search tool written in Rust: recursive search, colored output, regex and stdin piping."
+license = "MIT"
+readme = "README.md"
+repository = "https://github.com/davidballesteross/seekr"
+keywords = ["grep", "search", "cli", "regex", "ripgrep"]
+categories = ["command-line-utilities", "text-processing"]
+
+[[bin]]
+name = "seekr"
+path = "src/main.rs"
+
+[dependencies]
+clap = { version = "4.5.4", features = ["derive"] }
+regex = "1.10.4"
+walkdir = "2.5.0"
+anyhow = "1.0.82"
+
+[dev-dependencies]
+assert_cmd = "2.0.14"
+predicates = "3.1.0"
+tempfile = "3.10.1"
+
+[profile.release]
+lto = true
+strip = true
+codegen-units = 1
