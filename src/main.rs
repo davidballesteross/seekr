@@ -88,10 +88,14 @@ impl Searcher {
 
         // Color on only if stdout is a terminal and the user didn't opt out.
         let use_color = !opts.no_color && is_terminal();
-        let multi_source = opts.paths.len() > 1
-            || opts.paths.iter().any(|p| Path::new(p).is_dir());
+        let multi_source = opts.paths.len() > 1 || opts.paths.iter().any(|p| Path::new(p).is_dir());
 
-        Ok(Self { re, opts, use_color, multi_source })
+        Ok(Self {
+            re,
+            opts,
+            use_color,
+            multi_source,
+        })
     }
 
     /// Returns true if any match was found across all sources.
@@ -131,8 +135,8 @@ impl Searcher {
     }
 
     fn search_file(&self, path: &Path, out: &mut impl Write) -> Result<bool> {
-        let file = std::fs::File::open(path)
-            .with_context(|| format!("cannot open {}", path.display()))?;
+        let file =
+            std::fs::File::open(path).with_context(|| format!("cannot open {}", path.display()))?;
         let reader = io::BufReader::new(file);
         self.search_reader(reader, Some(&path.display().to_string()), out)
     }
@@ -222,7 +226,13 @@ impl Searcher {
         let mut last = 0;
         for m in self.re.find_iter(line) {
             write!(out, "{}", &line[last..m.start()])?;
-            write!(out, "{}{}{}", paint::RED, &line[m.start()..m.end()], paint::RESET)?;
+            write!(
+                out,
+                "{}{}{}",
+                paint::RED,
+                &line[m.start()..m.end()],
+                paint::RESET
+            )?;
             last = m.end();
         }
         writeln!(out, "{}", &line[last..])?;
